@@ -18,9 +18,9 @@ This file tells AI assistants everything they need to know to work in this codeb
 | i18n | react-i18next — PT · EN · ES · IT |
 | PWA | vite-plugin-pwa |
 | Compression | fflate (gzip backup JSON) |
-| Backup | BYOS — Google Drive / OneDrive / GitHub Gist |
-| Public DB | Cloudflare D1 (SQLite serverless) |
-| AI | Cloudflare Workers AI — Llama 3.1 8B |
+| Backup | BYOS — Google Drive / OneDrive / GitHub Gist (device backup) |
+| Cloud DB | Cloudflare D1 (SQLite serverless) — full cloud backup for ALL writings |
+| AI | Cloudflare Workers AI — Llama 3.2 3B (creative) + Llama 3.1 8B fp8 (classification) |
 | Deploy | Cloudflare Pages |
 
 ---
@@ -67,6 +67,7 @@ interface Writing {
   slug: string             // generated from title
   isPublic: boolean
   authorId: string
+  contentWarnings: string[] // AI-classified content tags
   createdAt: Date
   updatedAt: Date
 }
@@ -91,7 +92,7 @@ interface BackupProvider {
 2. **Hooks** — file name matches `use<Feature>.ts`. Always return a plain object `{ ... }`.
 3. **Services** — pure functions, no React imports. `async` functions return typed results.
 4. **No prop drilling** — use Zustand or React Context for state shared across 2+ levels.
-5. **Offline-first** — IndexedDB (Dexie) is always the source of truth; Cloudflare D1 is only for public read.
+5. **Offline-first** — IndexedDB (Dexie) is always the source of truth. Cloudflare D1 is the cloud backup for ALL writings (public and private), synced via the API.
 6. **i18n** — never hardcode user-facing strings. Use `useTranslation()` hook and keys from `src/locales/`.
 7. **Slugify** — always use `src/utils/slugify.ts` to generate slugs (never inline).
 8. **Debounce** — BYOS sync is debounced 5 minutes after every write/update/delete.
@@ -112,30 +113,34 @@ interface BackupProvider {
 ### IndexedDB (Dexie) — local source of truth
 
 ```
-writings       id, title, content, categoryId, categoryName, folderId, slug, isPublic, authorId, createdAt, updatedAt
+writings       id, title, content, categoryId, categoryName, folderId, slug, isPublic, authorId, contentWarnings, createdAt, updatedAt
 folders        id, name, authorId, isPublic, createdAt, updatedAt
 categories     id, name, authorId, createdAt, updatedAt
 profile        id, username, displayName, bio, avatarUrl, backupProvider, createdAt, updatedAt
 ```
 
-### Cloudflare D1 — public texts only
+### Cloudflare D1 — cloud backup (all writings, public and private)
 
 ```sql
-CREATE TABLE texts (
-  id           TEXT PRIMARY KEY,
-  author_id    TEXT NOT NULL,
-  username     TEXT NOT NULL,
-  slug         TEXT NOT NULL,
-  title        TEXT NOT NULL,
-  content      TEXT NOT NULL,
-  category_name TEXT,
-  is_public    INTEGER DEFAULT 0,
-  created_at   TEXT,
-  updated_at   TEXT
+CREATE TABLE writings (
+  id                TEXT PRIMARY KEY,
+  local_id          TEXT,
+  author_id         TEXT NOT NULL,
+  username          TEXT NOT NULL,
+  slug              TEXT NOT NULL,
+  title             TEXT NOT NULL,
+  content           TEXT NOT NULL,
+  category_name     TEXT,
+  content_warnings  TEXT DEFAULT '[]',  -- JSON array stored as string
+  is_public         INTEGER DEFAULT 0,
+  created_at        TEXT,
+  updated_at        TEXT
 );
 ```
 
-Category is **denormalized** as `category_name` string — no FK join needed for public read.
+`content_warnings` is stored as a JSON string — parse with `JSON.parse()` on the frontend before use.
+
+Category is **denormalized** as `category_name` string — no FK join needed.
 
 ---
 
@@ -168,22 +173,54 @@ Login IS the backup provider. No email/password. OAuth PKCE flows run entirely i
 
 **Sync logic (hook `useSyncBackup`):**
 1. On every write/update/delete, trigger a 5-minute debounce.
-2. On app open, compare `lastModified` from provider with local `updatedAt`.
-3. If provider is newer → download, decompress, merge into Dexie.
-4. Upload = compress all data → upload to provider.
+2. On login, sync from Cloudflare D1 (not from BYOS provider) to populate local Dexie.
+3. BYOS provider is used for device-to-device backup (compressed JSON).
+
+---
+
+## Save & Publish Flow — `SaveConfirmModal`
+
+When a user saves or publishes a writing, `SaveConfirmModal` orchestrates the flow:
+
+1. User clicks Save or Publish.
+2. Modal opens with a countdown (auto-saves after N seconds).
+3. AI classification (`classify-warnings`) runs in background against the writing content.
+4. If content warnings are detected, they are shown to the user before confirming.
+5. On confirm, writing is saved to Dexie and synced to D1 (with `content_warnings`).
 
 ---
 
 ## AI — Cloudflare Workers AI
 
-- Worker path: `workers/ai-worker.ts`
-- Model: `@cf/meta/llama-3.1-8b-instruct`
-- Streaming: `text/event-stream`
-- Free tier: 10,000 requests/day
+AI routes live in `writerclub-api` (Hono worker), not in the frontend's `workers/` directory.
 
-**Available commands:** `complete`, `suggest-rhyme`, `rewrite`, `suggest-title`, `suggest-slug`
+**Models:**
+- `@cf/meta/llama-3.2-3b-instruct` — creative commands (streaming, high frequency)
+- `@cf/meta/llama-3.1-8b-instruct-fp8` — content classification (better reasoning, non-streaming)
 
-The AI prompt is built by `buildPrompt(command, context, selection)` in `workers/lib/prompts.ts`.
+**Free tier:** 10,000 requests/day (shared across all commands).
+
+**Available commands:** `complete`, `suggest-rhyme`, `rewrite`, `suggest-title`, `suggest-slug`, `classify-warnings`
+
+**`classify-warnings` response:**
+```json
+{ "warnings": ["erotic", "violence", "suicide", "drugs", "abuse", "trauma", "love", "nature", "humor"] }
+```
+Valid tags: `erotic`, `violence`, `suicide`, `drugs`, `abuse`, `trauma`, `love`, `nature`, `humor`.
+
+Classification uses a hybrid approach:
+- **Keyword pre-filter** (deterministic) — catches unambiguous explicit content
+- **AI thematic classification** (probabilistic) — detects literary themes and disturbing imagery
+
+The guiding criterion: *"Would the average reader feel uncomfortable or disturbed by this passage?"* — applies even to metaphorical language if the image itself is graphic.
+
+`content_warnings` from the D1 API is a JSON string — always `JSON.parse()` it on the frontend:
+```ts
+const warnings: string[] = (() => {
+  try { return Array.isArray(_cw) ? _cw : (JSON.parse(_cw ?? '[]') as string[]) }
+  catch { return [] }
+})()
+```
 
 ---
 
@@ -191,22 +228,28 @@ The AI prompt is built by `buildPrompt(command, context, selection)` in `workers
 
 ```bash
 # Dev server
+# Run in: writerclub/
 npm run dev
 
 # Build
+# Run in: writerclub/
 npm run build
 
 # Type check
+# Run in: writerclub/
 npx tsc --noEmit
 
 # Preview build
+# Run in: writerclub/
 npm run preview
 
-# Deploy Workers (from workers/ directory)
-wrangler deploy
+# Deploy API worker
+# Run in: writerclub-api/
+pnpm deploy
 
 # D1 migrations
-wrangler d1 migrations apply writerclub-db
+# Run in: writerclub-api/
+wrangler d1 execute writerclub --file=src/db/schema.sql
 ```
 
 ---

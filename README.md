@@ -4,7 +4,7 @@ A PWA for creative writing — poems, songs, short stories, and more.
 
 ## About
 
-WriterClub is an offline-first creative writing app with rich text support, folder and category organization, BYOS (Bring Your Own Storage) backup, and an AI writing assistant.
+WriterClub is an offline-first creative writing app with rich text support, folder and category organization, BYOS (Bring Your Own Storage) backup, Cloudflare D1 cloud sync, and an AI writing assistant with content classification.
 
 ## Stack
 
@@ -20,8 +20,8 @@ WriterClub is an offline-first creative writing app with rich text support, fold
 | i18n | react-i18next (PT · EN · ES · IT) |
 | PWA | vite-plugin-pwa |
 | Backup | BYOS — Google Drive / OneDrive / GitHub Gist |
-| Public DB | Cloudflare D1 |
-| AI | Cloudflare Workers AI — Llama 3.1 8B |
+| Cloud DB | Cloudflare D1 (full backup, all writings) |
+| AI | Cloudflare Workers AI — Llama 3.2 3B (creative) + Llama 3.1 8B fp8 (classification) |
 | Deploy | Cloudflare Pages |
 
 ## Features
@@ -30,10 +30,11 @@ WriterClub is an offline-first creative writing app with rich text support, fold
 - 📁 Folder and category organization
 - 🌐 Public profile with shareable texts via URL (`/u/:username/:slug`)
 - 🔒 Privacy per text and folder (public / private)
-- 🤖 AI assistant: complete text, suggest rhymes, rewrite, suggest title
+- 🤖 AI assistant: complete text, suggest rhymes, rewrite, suggest title, suggest slug
+- ⚠️ AI content classification: auto-detects sensitive themes (erotic, violence, suicide, etc.)
 - 🌍 i18n: Português, English, Español, Italiano
 - 📱 Installable PWA on mobile and desktop
-- 🔄 Cross-device sync via BYOS backup
+- 🔄 Cross-device sync via BYOS backup + Cloudflare D1
 - 🔑 Login via Google, Microsoft or GitHub (no email/password)
 
 ## Architecture
@@ -66,7 +67,7 @@ src/
 ├── store/           # Zustand (global UI state)
 ├── routes/          # Pages / routes
 └── locales/         # Translation files (pt, en, es, it)
-workers/             # Cloudflare Workers (AI + public D1)
+writerclub-api/      # Hono Cloudflare Worker (REST API + AI + D1)
 ```
 
 ## Routes
@@ -104,4 +105,4 @@ npm run build
 - **Dumb components** — receive props, render only
 - **TypeScript strict** — no `any`
 - **No prop drilling** — use Zustand or Context for cross-cutting state
-- **Offline-first** — IndexedDB as source of truth
+- **Offline-first** — IndexedDB as source of truth; D1 is cloud backup
