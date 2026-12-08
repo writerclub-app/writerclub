@@ -93,7 +93,10 @@
     "cw_confirm": "Confirm and publish",
     "modal_save_title": "Draft saved",
     "cw_no_warnings": "No content warnings detected.",
-    "save_redirecting": "Redirecting in {{count}}s..."
+    "save_redirecting": "Redirecting in {{count}}s...",
+    "review_ai": "AI Review",
+    "review_modal_title": "AI Review",
+    "review_loading": "Analysing your text…"
   },
   "profile": {
     "title": "Profile",
@@ -165,7 +168,8 @@
     "delete": "Delete",
     "cannot_undo": "This action cannot be undone.",
     "edit": "Edit",
-    "retry": "Try again"
+    "retry": "Try again",
+    "close": "Close"
   },
   "writing": {
     "delete": "Delete writing",

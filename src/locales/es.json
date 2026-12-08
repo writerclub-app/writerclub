@@ -93,7 +93,10 @@
     "cw_confirm": "Confirmar y publicar",
     "modal_save_title": "Borrador guardado",
     "cw_no_warnings": "No se detectaron advertencias de contenido.",
-    "save_redirecting": "Redirigiendo en {{count}}s..."
+    "save_redirecting": "Redirigiendo en {{count}}s...",
+    "review_ai": "Revisar con IA",
+    "review_modal_title": "Revisión con IA",
+    "review_loading": "Analizando tu texto…"
   },
   "profile": {
     "title": "Perfil",
@@ -165,7 +168,8 @@
     "delete": "Eliminar",
     "cannot_undo": "Esta acción no se puede deshacer.",
     "edit": "Editar",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "close": "Cerrar"
   },
   "writing": {
     "delete": "Eliminar texto",

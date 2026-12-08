@@ -130,3 +130,32 @@ export async function unfollowUserGQL(username: string, authId: string): Promise
   const token = await getToken(authId)
   await gql<{ unfollow: { following: boolean } }>(UNFOLLOW_MUTATION, { username }, token)
 }
+
+// ─── AI Review ───────────────────────────────────────────────────────────────
+
+export interface GQLWritingReview {
+  feedback: string
+  suggestions: string[]
+}
+
+const REVIEW_WRITING_QUERY = /* GraphQL */ `
+  query ReviewWriting($writingId: ID!) {
+    reviewWriting(writingId: $writingId) {
+      feedback
+      suggestions
+    }
+  }
+`
+
+export async function reviewWritingGQL(
+  writingId: string,
+  authId: string,
+): Promise<GQLWritingReview> {
+  const token = await getToken(authId)
+  const data = await gql<{ reviewWriting: GQLWritingReview }>(
+    REVIEW_WRITING_QUERY,
+    { writingId },
+    token,
+  )
+  return data.reviewWriting
+}

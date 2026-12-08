@@ -93,7 +93,10 @@
     "cw_confirm": "Confirmar e publicar",
     "modal_save_title": "Rascunho salvo",
     "cw_no_warnings": "Nenhum aviso de conteúdo detectado.",
-    "save_redirecting": "Redirecionando em {{count}}s..."
+    "save_redirecting": "Redirecionando em {{count}}s...",
+    "review_ai": "Revisar com IA",
+    "review_modal_title": "Revisão com IA",
+    "review_loading": "Analisando seu texto…"
   },
   "profile": {
     "title": "Dados do perfil",
@@ -165,7 +168,8 @@
     "delete": "Excluir",
     "cannot_undo": "Esta ação não pode ser desfeita.",
     "edit": "Editar",
-    "retry": "Tentar novamente"
+    "retry": "Tentar novamente",
+    "close": "Fechar"
   },
   "writing": {
     "delete": "Excluir texto",

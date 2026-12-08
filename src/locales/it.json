@@ -93,7 +93,10 @@
     "cw_confirm": "Conferma e pubblica",
     "modal_save_title": "Bozza salvata",
     "cw_no_warnings": "Nessun avviso di contenuto rilevato.",
-    "save_redirecting": "Reindirizzamento in {{count}}s..."
+    "save_redirecting": "Reindirizzamento in {{count}}s...",
+    "review_ai": "Revisione con IA",
+    "review_modal_title": "Revisione con IA",
+    "review_loading": "Analisi del testo in corso…"
   },
   "profile": {
     "title": "Profilo",
@@ -165,7 +168,8 @@
     "delete": "Elimina",
     "cannot_undo": "Questa azione non può essere annullata.",
     "edit": "Modifica",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "close": "Chiudi"
   },
   "writing": {
     "delete": "Elimina testo",

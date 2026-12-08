@@ -24,6 +24,7 @@ import { useUsername } from '@/contexts/UsernameContext'
 import type { Writing } from '@/types/writing'
 import { ArrowLeftIcon } from '@/components/ui/icons'
 import type { Category } from '@/types/category'
+import { reviewWritingGQL, type GQLWritingReview } from '@/services/graphql.service'
 import './EditorPage.css'
 
 function countWords(text: string): number {
@@ -44,6 +45,12 @@ export function EditorPage() {
   const titleRef = useRef<HTMLTextAreaElement>(null)
   const [titleValue, setTitleValueLocal] = useState('')
   const [hasSelection, setHasSelection] = useState(false)
+
+  // ── AI Review state ───────────────────────────────────────────────────
+  const [showReviewModal, setShowReviewModal] = useState(false)
+  const [reviewLoading, setReviewLoading] = useState(false)
+  const [reviewResult, setReviewResult] = useState<GQLWritingReview | null>(null)
+  const [reviewError, setReviewError] = useState<string | null>(null)
 
   useEffect(() => {
     const token = tokenRef.current
@@ -131,8 +138,27 @@ export function EditorPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aiState])
 
+  // ── Review handler ────────────────────────────────────────────────────
+  async function handleReview() {
+    const token = tokenRef.current
+    if (!token || !writing?.id) return
+    setReviewResult(null)
+    setReviewError(null)
+    setReviewLoading(true)
+    setShowReviewModal(true)
+    try {
+      const result = await reviewWritingGQL(writing.id, token.authId)
+      setReviewResult(result)
+    } catch (err) {
+      setReviewError(err instanceof Error ? err.message : 'Erro ao revisar texto')
+    } finally {
+      setReviewLoading(false)
+    }
+  }
+
   const today = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })
   const canSave = title.trim() !== '' && words > 0
+  const canReview = !!writing?.id && words > 0
 
   return (
     <div className="editor-page">
@@ -157,6 +183,18 @@ export function EditorPage() {
           {isPublic && (
             <Button variant="outline" size="sm" className="editor-btn-unpublish" onClick={() => void unpublish()}>
               {t('editor.unpublish')}
+            </Button>
+          )}
+
+          {canReview && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="editor-btn-review"
+              onClick={() => void handleReview()}
+              disabled={reviewLoading}
+            >
+              {t('editor.review_ai', 'Revisar com IA')}
             </Button>
           )}
 
@@ -241,6 +279,53 @@ export function EditorPage() {
 
         <EditorContent editor={editor} className="editor-body" />
       </div>
+
+      {/* AI Review modal */}
+      <Dialog.Root open={showReviewModal} onOpenChange={setShowReviewModal}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="editor-modal-backdrop" />
+          <Dialog.Popup className="editor-modal editor-modal--review">
+            <div className="editor-modal__drag" />
+            <div className="editor-modal__emoji">✨</div>
+            <Dialog.Title className="editor-modal__title">
+              {t('editor.review_modal_title', 'Revisão com IA')}
+            </Dialog.Title>
+
+            {reviewLoading && (
+              <div className="editor-review__loading">
+                <Loading size="md" label={t('editor.review_loading', 'Analisando seu texto…')} />
+              </div>
+            )}
+
+            {reviewError && (
+              <p className="editor-review__error">{reviewError}</p>
+            )}
+
+            {reviewResult && (
+              <div className="editor-review__result">
+                <p className="editor-review__feedback">{reviewResult.feedback}</p>
+                {reviewResult.suggestions.length > 0 && (
+                  <ul className="editor-review__suggestions">
+                    {reviewResult.suggestions.map((s, i) => (
+                      <li key={i} className="editor-review__suggestion">{s}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            <div className="editor-modal__actions">
+              <Dialog.Close
+                render={
+                  <Button variant="ghost" className="editor-modal__btn-cancel" />
+                }
+              >
+                {t('common.close', 'Fechar')}
+              </Dialog.Close>
+            </div>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {/* Publish modal */}
       <Dialog.Root open={showPublishModal} onOpenChange={setShowPublishModal}>
