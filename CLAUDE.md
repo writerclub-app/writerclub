@@ -8,9 +8,9 @@ This file tells AI assistants everything they need to know to work in this codeb
 
 | Concern | Technology |
 |---|---|
-| Framework | Vite + React 18 + TypeScript (strict) |
+| Framework | Vite + React 19 + TypeScript (strict) |
 | Styling | Tailwind CSS + awake-ui |
-| Editor | Tiptap v2 |
+| Editor | Tiptap v3 |
 | Local DB | Dexie.js (IndexedDB) |
 | Routing | React Router v7 |
 | Cache/Query | TanStack Query |
@@ -20,7 +20,7 @@ This file tells AI assistants everything they need to know to work in this codeb
 | Compression | fflate (gzip backup JSON) |
 | Backup | BYOS — Google Drive / OneDrive / GitHub Gist (device backup) |
 | Cloud DB | Cloudflare D1 (SQLite serverless) — full cloud backup for ALL writings |
-| AI | Cloudflare Workers AI — Llama 3.2 3B (creative) + Llama 3.1 8B fp8 (classification) + Llama 4 Scout 17B (review) |
+| AI | Cloudflare Workers AI — Llama 4 Scout 17B (creative commands, content classification and writing review) |
 | API | GraphQL (graphql-yoga) + REST (Hono) — via `writerclub-api` |
 | Deploy | Cloudflare Pages |
 
@@ -197,9 +197,9 @@ AI routes live in `writerclub-api` (Hono worker), not in the frontend's `workers
 
 ### REST commands (`/ai`)
 
-**Models:**
-- `@cf/meta/llama-3.2-3b-instruct` — creative commands (streaming, high frequency)
-- `@cf/meta/llama-3.1-8b-instruct-fp8` — content classification (better reasoning, non-streaming)
+**Model:** `@cf/meta/llama-4-scout-17b-16e-instruct` — used by every AI route (creative commands via streaming, `classify-warnings` non-streaming).
+
+> Cloudflare retired `@cf/meta/llama-3.2-3b-instruct` and `@cf/meta/llama-3.1-8b-instruct-fp8` on 2026-11-20 (calls fail with HTTP 410 / error 5028). Check the Workers AI model catalog before changing the model.
 
 **Free tier:** 10,000 requests/day (shared across all commands)
 
@@ -212,10 +212,12 @@ AI routes live in `writerclub-api` (Hono worker), not in the frontend's `workers
 Valid tags: `erotic`, `violence`, `suicide`, `drugs`, `abuse`, `trauma`, `love`, `nature`, `humor`.
 
 Classification uses a hybrid approach:
-- **Keyword pre-filter** (deterministic) — catches unambiguous explicit content
+- **Keyword pre-filter** (deterministic) — catches unambiguous explicit content (keyword lists are mostly Portuguese today)
 - **AI thematic classification** (probabilistic) — detects literary themes and disturbing imagery
 
 The guiding criterion: *"Would the average reader feel uncomfortable or disturbed by this passage?"* — applies even to metaphorical language if the image itself is graphic.
+
+**Known limitation:** if the AI call fails, the API still responds `200` with `warnings: []` (the error is in `_error`), and the frontend (`classifyWarnings`) also returns `[]` on any failure. The save modal then shows "No content warnings detected" — a failed classification looks the same as a clean text.
 
 `content_warnings` from the D1 API is a JSON string — always `JSON.parse()` it on the frontend:
 ```ts
@@ -244,6 +246,25 @@ Returns `{ feedback: String!, suggestions: [String!]! }`.
 The `writingId` passed is the writing's `local_id` (IndexedDB UUID). The API fetches the writing by `local_id + author_id` (ownership check), strips HTML, and sends to Llama 4 Scout.
 
 **Frontend usage:** called from the editor via TanStack Query (`useQuery`), result displayed in a centered modal (`editor-modal--review`).
+
+---
+
+## SEO & Agentic Browsing
+
+- `index.html` carries the SEO block: `lang="pt-BR"`, title, description, canonical, Open Graph, Twitter Card, JSON-LD (`WebApplication`) and `<link rel="ard">`.
+- Google Fonts are loaded asynchronously (`media="print"` + `onload`, with a `<noscript>` fallback) to avoid a render-blocking request.
+- `public/robots.txt`, `public/sitemap.xml` (static routes only — `/u/:username` pages are not listed), `public/llms.txt` and `public/.well-known/ard.json`.
+- `ard.json` follows the ARD manifest schema: a top-level `entries` array, each entry with `identifier` (`urn:air:<publisher>:<namespace>:<name>`), `displayName` and `type`.
+- `PublicWritingPage` and `PublicProfilePage` set `document.title` and the Open Graph / Twitter tags in a `useEffect` (client-side only — this is an SPA). Those strings are hardcoded Portuguese, not i18n keys.
+- The PWA manifest in `vite.config.ts` sets `lang: 'pt-BR'` and `categories`.
+- Lighthouse's "Network dependency tree" insight is structural to an SPA (HTML → JS → API → data) and is not fixable without SSR.
+
+---
+
+## CI & Deploy
+
+- Deploy is done by Cloudflare Pages from the Git repo. The build is `tsc -b && vite build`, so any TypeScript error fails the deploy.
+- `.github/workflows/ai-review.yml` runs on pull requests: it sends the diff to Gemini 2.0 Flash and posts the review as a PR comment (`gh pr comment`). It needs the `GEMINI_API_KEY` repository secret. The review is written in English.
 
 ---
 
@@ -284,5 +305,6 @@ Update this file when:
 - A new route is created
 - The DB schema changes (IndexedDB or D1)
 - A new BYOS provider is added
-- The AI worker command list changes
+- The AI worker command list or the AI model changes
+- SEO assets, CI workflows or deploy steps change
 - A new global code rule is established
