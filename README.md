@@ -10,9 +10,9 @@ WriterClub is an offline-first creative writing app with rich text support, fold
 
 | Layer | Technology |
 |---|---|
-| Framework | Vite + React 18 + TypeScript |
+| Framework | Vite + React 19 + TypeScript |
 | Styling | Tailwind CSS + awake-ui |
-| Editor | Tiptap v2 |
+| Editor | Tiptap v3 |
 | Local DB | Dexie.js (IndexedDB) |
 | Routing | React Router v7 |
 | Cache/Query | TanStack Query (React Query) |
@@ -21,7 +21,8 @@ WriterClub is an offline-first creative writing app with rich text support, fold
 | PWA | vite-plugin-pwa |
 | Backup | BYOS — Google Drive / OneDrive / GitHub Gist |
 | Cloud DB | Cloudflare D1 (full backup, all writings) |
-| AI | Cloudflare Workers AI — Llama 3.2 3B (creative) + Llama 3.1 8B fp8 (classification) + Llama 4 Scout 17B (review) |
+| AI | Cloudflare Workers AI — Llama 4 Scout 17B (creative commands, content classification and writing review) |
+| CI | GitHub Actions — AI code review on pull requests (Gemini) |
 | API | GraphQL (graphql-yoga) + REST (Hono) |
 | Deploy | Cloudflare Pages |
 
