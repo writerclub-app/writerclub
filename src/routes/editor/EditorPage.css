@@ -155,12 +155,19 @@
   @apply fixed w-full;
   bottom: 0;
   left: 50%;
+  /* awake-ui já centraliza o popup via `translate`; zera para não somar com o transform abaixo */
+  translate: none !important;
   transform: translateX(-50%);
   max-width: 420px;
   background-color: var(--color-awake-surface);
   border-radius: 20px 20px 0 0;
   padding: 8px 20px 32px;
   z-index: 101;
+}
+
+/* Mobile: bottom sheet — anula o top: 50% padrão do awake-ui */
+@media (max-width: 479px) {
+  .editor-modal { top: auto !important; }
 }
 
 @media (min-width: 480px) {
