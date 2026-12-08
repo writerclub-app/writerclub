@@ -20,7 +20,8 @@ This file tells AI assistants everything they need to know to work in this codeb
 | Compression | fflate (gzip backup JSON) |
 | Backup | BYOS — Google Drive / OneDrive / GitHub Gist (device backup) |
 | Cloud DB | Cloudflare D1 (SQLite serverless) — full cloud backup for ALL writings |
-| AI | Cloudflare Workers AI — Llama 3.2 3B (creative) + Llama 3.1 8B fp8 (classification) |
+| AI | Cloudflare Workers AI — Llama 3.2 3B (creative) + Llama 3.1 8B fp8 (classification) + Llama 4 Scout 17B (review) |
+| API | GraphQL (graphql-yoga) + REST (Hono) — via `writerclub-api` |
 | Deploy | Cloudflare Pages |
 
 ---
@@ -194,11 +195,13 @@ When a user saves or publishes a writing, `SaveConfirmModal` orchestrates the fl
 
 AI routes live in `writerclub-api` (Hono worker), not in the frontend's `workers/` directory.
 
+### REST commands (`/ai`)
+
 **Models:**
 - `@cf/meta/llama-3.2-3b-instruct` — creative commands (streaming, high frequency)
 - `@cf/meta/llama-3.1-8b-instruct-fp8` — content classification (better reasoning, non-streaming)
 
-**Free tier:** 10,000 requests/day (shared across all commands).
+**Free tier:** 10,000 requests/day (shared across all commands)
 
 **Available commands:** `complete`, `suggest-rhyme`, `rewrite`, `suggest-title`, `suggest-slug`, `classify-warnings`
 
@@ -221,6 +224,28 @@ const warnings: string[] = (() => {
   catch { return [] }
 })()
 ```
+
+### GraphQL query — `reviewWriting`
+
+**Model:** `@cf/meta/llama-4-scout-17b-16e-instruct`
+
+Performs a full structured review of a writing. Requires auth token.
+
+```graphql
+query ReviewWriting($id: String!) {
+  reviewWriting(id: $id) {
+    grammar
+    style
+    coherence
+    suggestions
+    overall
+  }
+}
+```
+
+The `id` passed is the writing's `local_id` (IndexedDB UUID). The API fetches the writing by `local_id + author_id` (ownership check), strips HTML, and sends to Llama 4 Scout.
+
+**Frontend usage:** called from the editor via TanStack Query (`useQuery`), result displayed in a centered modal (`editor-modal--review`).
 
 ---
 

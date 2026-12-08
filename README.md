@@ -4,7 +4,7 @@ A PWA for creative writing — poems, songs, short stories, and more.
 
 ## About
 
-WriterClub is an offline-first creative writing app with rich text support, folder and category organization, BYOS (Bring Your Own Storage) backup, Cloudflare D1 cloud sync, and an AI writing assistant with content classification.
+WriterClub is an offline-first creative writing app with rich text support, folder and category organization, BYOS (Bring Your Own Storage) backup, Cloudflare D1 cloud sync, and an AI writing assistant with content classification and review.
 
 ## Stack
 
@@ -21,7 +21,8 @@ WriterClub is an offline-first creative writing app with rich text support, fold
 | PWA | vite-plugin-pwa |
 | Backup | BYOS — Google Drive / OneDrive / GitHub Gist |
 | Cloud DB | Cloudflare D1 (full backup, all writings) |
-| AI | Cloudflare Workers AI — Llama 3.2 3B (creative) + Llama 3.1 8B fp8 (classification) |
+| AI | Cloudflare Workers AI — Llama 3.2 3B (creative) + Llama 3.1 8B fp8 (classification) + Llama 4 Scout 17B (review) |
+| API | GraphQL (graphql-yoga) + REST (Hono) |
 | Deploy | Cloudflare Pages |
 
 ## Features
@@ -32,6 +33,7 @@ WriterClub is an offline-first creative writing app with rich text support, fold
 - 🔒 Privacy per text and folder (public / private)
 - 🤖 AI assistant: complete text, suggest rhymes, rewrite, suggest title, suggest slug
 - ⚠️ AI content classification: auto-detects sensitive themes (erotic, violence, suicide, etc.)
+- 🔍 AI review: full writing review with structured feedback (grammar, style, coherence, suggestions)
 - 🌍 i18n: Português, English, Español, Italiano
 - 📱 Installable PWA on mobile and desktop
 - 🔄 Cross-device sync via BYOS backup + Cloudflare D1
@@ -67,7 +69,7 @@ src/
 ├── store/           # Zustand (global UI state)
 ├── routes/          # Pages / routes
 └── locales/         # Translation files (pt, en, es, it)
-writerclub-api/      # Hono Cloudflare Worker (REST API + AI + D1)
+writerclub-api/      # Hono Cloudflare Worker (REST API + GraphQL + AI + D1)
 ```
 
 ## Routes
