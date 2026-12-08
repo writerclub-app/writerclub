@@ -67,7 +67,7 @@ export function PublicWritingPage() {
   // SEO dinâmico
   useEffect(() => {
     if (!writing) return
-    const author = writing.displayName ?? writing.username ?? ''
+    const author = writing.display_name ?? writing.username ?? ''
     const pageTitle = writing.title
       ? `${writing.title} — ${author} | WriterClub`
       : `Escrita de ${author} | WriterClub`
