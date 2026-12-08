@@ -14,11 +14,11 @@ This file tells AI assistants everything they need to know to work in this codeb
 | Local DB | Dexie.js (IndexedDB) |
 | Routing | React Router v7 |
 | Cache/Query | TanStack Query |
-| Global State | Zustand (backup provider only) |
+| Global State | Zustand (theme and palette) |
 | i18n | react-i18next — PT · EN · ES · IT |
 | PWA | vite-plugin-pwa |
-| Compression | fflate (gzip backup JSON) |
-| Backup | BYOS — Google Drive / OneDrive / GitHub Gist (device backup) |
+| Compression | fflate — installed but currently unused (it was for the removed BYOS backup) |
+| Backup | BYOS (Google Drive / OneDrive / GitHub Gist) was removed — Cloudflare D1 is the only cloud copy |
 | Cloud DB | Cloudflare D1 (SQLite serverless) — full cloud backup for ALL writings |
 | AI | Cloudflare Workers AI — Llama 4 Scout 17B (creative commands, content classification and writing review) |
 | API | GraphQL (graphql-yoga) + REST (Hono) — via `writerclub-api` |
@@ -73,9 +73,9 @@ interface Writing {
   updatedAt: Date
 }
 
-// BackupProvider interface
+// BackupProvider interface (legacy — BYOS was removed; kept in src/types/backup.ts)
 interface BackupProvider {
-  name: 'google-drive' | 'onedrive' | 'github-gist'
+  name: BackupProviderName // 'google-drive' | 'onedrive'
   label: string
   isAuthenticated(): boolean
   authenticate(): Promise<void>
@@ -96,7 +96,7 @@ interface BackupProvider {
 5. **Offline-first** — IndexedDB (Dexie) is always the source of truth. Cloudflare D1 is the cloud backup for ALL writings (public and private), synced via the API.
 6. **i18n** — never hardcode user-facing strings. Use `useTranslation()` hook and keys from `src/locales/`.
 7. **Slugify** — always use `src/utils/slugify.ts` to generate slugs (never inline).
-8. **Debounce** — BYOS sync is debounced 5 minutes after every write/update/delete.
+8. **Sync** — there is no client-side backup job or debounce; `useSyncBackup` only restores writings from D1 when the app opens.
 
 ---
 
@@ -122,26 +122,35 @@ profile        id, username, displayName, bio, avatarUrl, backupProvider, create
 
 ### Cloudflare D1 — cloud backup (all writings, public and private)
 
+`writerclub-api/src/db/schema.sql` is the source of truth. D1 has four tables: `profiles`, `writings`, `follows` and `likes`. The `writings` table:
+
 ```sql
 CREATE TABLE writings (
-  id                TEXT PRIMARY KEY,
-  local_id          TEXT,
-  author_id         TEXT NOT NULL,
-  username          TEXT NOT NULL,
-  slug              TEXT NOT NULL,
-  title             TEXT NOT NULL,
-  content           TEXT NOT NULL,
-  category_name     TEXT,
-  content_warnings  TEXT DEFAULT '[]',  -- JSON array stored as string
-  is_public         INTEGER DEFAULT 0,
-  created_at        TEXT,
-  updated_at        TEXT
+  id            TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
+  author_id     TEXT NOT NULL REFERENCES profiles(auth_id),
+  local_id      TEXT NOT NULL,            -- the Dexie id; the frontend always talks to the API with it
+  title         TEXT NOT NULL,
+  slug          TEXT NOT NULL UNIQUE,
+  content       TEXT NOT NULL,
+  excerpt       TEXT,
+  category_name TEXT,
+  is_public     INTEGER NOT NULL DEFAULT 1,
+  published_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(author_id, local_id)
 );
+-- content_warnings TEXT DEFAULT '[]' is added by an ALTER TABLE at the end of schema.sql
 ```
 
 `content_warnings` is stored as a JSON string — parse with `JSON.parse()` on the frontend before use.
 
 Category is **denormalized** as `category_name` string — no FK join needed.
+
+**What D1 holds and what it does not** (from reading the code on 2026-12-08, not tested end to end):
+- Saving a writing upserts it into D1 (`upsertWritingToAPI` → `POST /writings`), private ones included (`is_public = 0`).
+- Folders and category ids exist only in Dexie. A restore from D1 brings back title, content, category name and visibility, but not the folder (`folderId` is set to `undefined`).
+- The sync runs in the background with errors swallowed (`.catch(() => {})`) and nothing retries, so a failed call leaves the writing only in Dexie.
+- `deleteWriting` removes the writing from Dexie only; the D1 row is not deleted. A deleted writing can therefore stay in D1 (and stay public, if it was) and `useSyncBackup` can restore it on the next app open. Only "unpublish" calls `DELETE /writings/:localId`.
 
 ---
 
@@ -149,7 +158,7 @@ Category is **denormalized** as `category_name` string — no FK join needed.
 
 | Route | Protection | Notes |
 |---|---|---|
-| `/login` | Public | OAuth PKCE only |
+| `/login` | Public | Google OAuth + email/password (Microsoft: coming soon) |
 | `/` | Protected | Home — writings list |
 | `/writings/new` | Protected | Mobile: full page; Desktop: modal |
 | `/writings/:id` | Protected | View / edit |
@@ -160,22 +169,14 @@ Category is **denormalized** as `category_name` string — no FK join needed.
 
 ---
 
-## BYOS — Bring Your Own Storage
+## Backup & Sync
 
-Login IS the backup provider. No email/password. OAuth PKCE flows run entirely in the browser.
+BYOS (Bring Your Own Storage) was **removed**: there is no Google Drive, OneDrive or GitHub Gist backup anymore. Cloudflare D1 (through `writerclub-api`) is the only cloud copy.
 
-| Provider | OAuth Flow | Storage |
-|---|---|---|
-| Google Drive | Google OAuth PKCE | App folder in Drive |
-| OneDrive | Microsoft OAuth PKCE | App folder in OneDrive |
-| GitHub | GitHub OAuth PKCE | Private Gist |
-
-**Backup file:** `writings.json.gz` — all writings + folders + categories gzipped with fflate.
-
-**Sync logic (hook `useSyncBackup`):**
-1. On every write/update/delete, trigger a 5-minute debounce.
-2. On login, sync from Cloudflare D1 (not from BYOS provider) to populate local Dexie.
-3. BYOS provider is used for device-to-device backup (compressed JSON).
+- **Auth:** Google OAuth (GSI token client) and email/password (`registerWithEmail` / `loginWithEmail`). The Microsoft button is disabled ("coming soon") and there is no GitHub login. `AuthCallbackPage` is reserved for future OAuth redirect flows.
+- **Writes:** saving a writing stores it in Dexie and syncs it to D1 through the API (see "Save & Publish Flow").
+- **Restore:** `useSyncBackup` restores writings from D1 into Dexie when the app opens (D1 wins if its `updatedAt` is newer).
+- **Leftovers from BYOS** (no importers found on 2026-12-08, remove before building on them): `src/services/backup/` (Drive provider and an empty Gist stub), `backup.service.ts` (`getActiveProvider()` returns `null`), `store/backupStore.ts`, `components/backup/BackupStatus`, `utils/compress.ts`, the `fflate` dependency and the `backup.*` locale keys. `ProfileEditPage` still renders an empty "Automatic backup" heading, `PrivacyPage` still describes the Drive/Gist backup, and the Google login still requests the `drive.file` scope.
 
 ---
 
@@ -304,7 +305,7 @@ Update this file when:
 - A new dependency is added to the stack
 - A new route is created
 - The DB schema changes (IndexedDB or D1)
-- A new BYOS provider is added
+- Auth providers or the backup/sync behavior change
 - The AI worker command list or the AI model changes
 - SEO assets, CI workflows or deploy steps change
 - A new global code rule is established

@@ -4,7 +4,7 @@ A PWA for creative writing — poems, songs, short stories, and more.
 
 ## About
 
-WriterClub is an offline-first creative writing app with rich text support, folder and category organization, BYOS (Bring Your Own Storage) backup, Cloudflare D1 cloud sync, and an AI writing assistant with content classification and review.
+WriterClub is an offline-first creative writing app with rich text support, folder and category organization, Cloudflare D1 cloud sync, and an AI writing assistant with content classification and review.
 
 ## Stack
 
@@ -19,7 +19,6 @@ WriterClub is an offline-first creative writing app with rich text support, fold
 | Global State | Zustand |
 | i18n | react-i18next (PT · EN · ES · IT) |
 | PWA | vite-plugin-pwa |
-| Backup | BYOS — Google Drive / OneDrive / GitHub Gist |
 | Cloud DB | Cloudflare D1 (full backup, all writings) |
 | AI | Cloudflare Workers AI — Llama 4 Scout 17B (creative commands, content classification and writing review) |
 | CI | GitHub Actions — AI code review on pull requests (Gemini) |
@@ -37,8 +36,8 @@ WriterClub is an offline-first creative writing app with rich text support, fold
 - 🔍 AI review: full writing review with structured feedback (grammar, style, coherence, suggestions)
 - 🌍 i18n: Português, English, Español, Italiano
 - 📱 Installable PWA on mobile and desktop
-- 🔄 Cross-device sync via BYOS backup + Cloudflare D1
-- 🔑 Login via Google, Microsoft or GitHub (no email/password)
+- 🔄 Cross-device sync via Cloudflare D1
+- 🔑 Login via Google or email/password (Microsoft coming soon)
 
 ## Architecture
 
@@ -77,7 +76,7 @@ writerclub-api/      # Hono Cloudflare Worker (REST API + GraphQL + AI + D1)
 
 | Route | Description |
 |---|---|
-| `/login` | OAuth login (Google, Microsoft, GitHub) |
+| `/login` | Login (Google, email/password) |
 | `/` | Home — writings list (All / Folders tabs) |
 | `/writings/new` | Create writing (mobile: full screen) |
 | `/writings/:id` | View / edit writing |
