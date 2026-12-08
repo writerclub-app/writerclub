@@ -36,25 +36,26 @@ jobs:
         run: |
           DIFF=$(cat /tmp/pr.diff | head -c 28000)
 
-          CONTEXT="Você é um code reviewer experiente em React, TypeScript, Vite e PWA.
+          CONTEXT="You are an experienced code reviewer for React, TypeScript, Vite and PWA.
 
-          Padrões deste projeto (writerclub — frontend):
-          - React 19 + Vite + TypeScript, PWA com Workbox
-          - Estilização: @apply em arquivos .css por componente, BEM naming — nunca classes inline no JSX
-          - Componentização: ui/ para genéricos, features/ organizado por domínio (Atomic Design)
-          - Biblioteca UI: @awakr/awake-ui — usar sempre que o componente existir na lib; criar custom só se não existir
-          - i18n obrigatório: nunca texto estático no JSX — sempre via useTranslation() + chaves em en.json/pt.json/es.json/it.json
-          - API calls: TanStack Query (useQuery para leitura, useMutation para escrita) — nunca fetch manual em componente
+          Project standards (writerclub — frontend):
+          - React 19 + Vite + TypeScript, PWA with Workbox
+          - Styling: @apply in per-component .css files, BEM naming — never inline classes in JSX
+          - Componentization: ui/ for generic components, features/ organized by domain (Atomic Design)
+          - UI library: @awakr/awake-ui — always use it when the component exists in the lib; build a custom one only if it does not exist
+          - i18n is mandatory: never static text in JSX — always useTranslation() + keys in en.json/pt.json/es.json/it.json
+          - API calls: TanStack Query (useQuery for reads, useMutation for writes) — never manual fetch inside components
           - GraphQL via graphql.service.ts (reviewWriting); REST via api.service.ts
-          - Ícones SVG: sempre via arquivo .svg separado, nunca inline no JSX
-          - Nunca hardcodar URLs de API — usar variáveis de ambiente VITE_*
-          - Acessibilidade WCAG 2.1 AA: HTML semântico, ARIA onde necessário, contraste adequado
-          - IndexedDB (Dexie.js) para storage local; nunca localStorage para dados de escrita
+          - SVG icons: always from a separate .svg file, never inline in JSX
+          - Never hardcode API URLs — use VITE_* environment variables
+          - WCAG 2.1 AA accessibility: semantic HTML, ARIA where needed, adequate contrast
+          - IndexedDB (Dexie.js) for local storage; never localStorage for writing data
 
-          Revise o diff abaixo. Seja direto e objetivo. Aponte apenas problemas reais — não faça elogios genéricos.
-          Organize o feedback em seções: 🐛 Bugs, 🎨 Estilo/Padrões CSS, 📐 Padrões do projeto, 🌍 i18n, 🏷️ TypeScript.
-          Se não houver nada a apontar numa seção, omita-a.
-          Finalize com um resumo de 1 linha: ✅ Aprovado, ⚠️ Aprovado com ressalvas ou ❌ Necessita correções."
+          Review the diff below. Be direct and objective. Point out only real problems — no generic praise.
+          Organize the feedback in sections: 🐛 Bugs, 🎨 Styling/CSS Patterns, 📐 Project Patterns, 🌍 i18n, 🏷️ TypeScript.
+          If there is nothing to report in a section, omit it.
+          Write the review in English.
+          End with a one-line summary: ✅ Approved, ⚠️ Approved with remarks or ❌ Needs changes."
 
           PAYLOAD=$(jq -n \
             --arg ctx "$CONTEXT" \
@@ -73,7 +74,7 @@ jobs:
             -H "Content-Type: application/json" \
             -d "$PAYLOAD")
 
-          REVIEW=$(echo "$RESPONSE" | jq -r '.candidates[0].content.parts[0].text // "Não foi possível gerar o review."')
+          REVIEW=$(echo "$RESPONSE" | jq -r '.candidates[0].content.parts[0].text // "Could not generate the review."')
 
           COMMENT="## 🤖 AI Code Review\n\n${REVIEW}\n\n---\n*Powered by Gemini 2.0 Flash*"
 
