@@ -2,19 +2,19 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Loading } from '@awakr/awake-ui/loading'
-import { fetchPublicProfile, followUser, unfollowUser, type PublicProfile, type PublicWriting } from '@/services/api.service'
 import { Avatar } from '@awakr/awake-ui/avatar'
 import { Button } from '@awakr/awake-ui/button'
 import { GlobalControls } from '@/components/ui/GlobalControls'
 import { useAuth } from '@/hooks/useAuth'
+import { fetchProfileGQL, followUserGQL, unfollowUserGQL, type GQLProfile, type GQLWriting } from '@/services/graphql.service'
 import './PublicProfilePage.css'
 
 export function PublicProfilePage() {
   const { username } = useParams<{ username: string }>()
   const { t } = useTranslation()
   const { token } = useAuth()
-  const [profile, setProfile] = useState<PublicProfile | null>(null)
-  const [writings, setWritings] = useState<PublicWriting[]>([])
+  const [profile, setProfile] = useState<GQLProfile | null>(null)
+  const [writings, setWritings] = useState<GQLWriting[]>([])
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
   const [page, setPage] = useState(1)
@@ -26,12 +26,12 @@ export function PublicProfilePage() {
 
   useEffect(() => {
     if (!username) return
-    fetchPublicProfile(username, 1, token?.authId ?? undefined)
+    fetchProfileGQL(username, 1, token?.authId)
       .then(res => {
-        setProfile(res.profile)
-        setWritings(res.writings)
-        setHasMore(res.writings.length === 20)
-        setIsFollowingLocal(res.profile.isFollowing)
+        setProfile(res)
+        setWritings(res.writings.items)
+        setHasMore(res.writings.hasMore)
+        setIsFollowingLocal(res.isFollowing)
       })
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false))
@@ -42,10 +42,10 @@ export function PublicProfilePage() {
     const next = page + 1
     setPage(next)
     setLoadingMore(true)
-    fetchPublicProfile(username, next)
+    fetchProfileGQL(username, next)
       .then(res => {
-        setWritings(prev => [...prev, ...res.writings])
-        setHasMore(res.writings.length === 20)
+        setWritings(prev => [...prev, ...res.writings.items])
+        setHasMore(res.writings.hasMore)
       })
       .catch(() => { /* silent */ })
       .finally(() => setLoadingMore(false))
@@ -56,11 +56,11 @@ export function PublicProfilePage() {
     setFollowLoading(true)
     try {
       if (isFollowingLocal) {
-        await unfollowUser(token.authId, username)
+        await unfollowUserGQL(username, token.authId)
         setIsFollowingLocal(false)
         setProfile(prev => prev ? { ...prev, followerCount: prev.followerCount - 1 } : prev)
       } else {
-        await followUser(token.authId, username)
+        await followUserGQL(username, token.authId)
         setIsFollowingLocal(true)
         setProfile(prev => prev ? { ...prev, followerCount: prev.followerCount + 1 } : prev)
       }
@@ -153,10 +153,10 @@ export function PublicProfilePage() {
                   <li key={w.id} className="pp-card">
                     <Link to={`/u/${username}/${w.slug}`} className="pp-card__link">
                       <div className="pp-card__meta">
-                        {w.category_name && (
-                          <span className="pp-card__category">{w.category_name}</span>
+                        {w.categoryName && (
+                          <span className="pp-card__category">{w.categoryName}</span>
                         )}
-                        <span className="pp-card__date">{formatDate(w.published_at)}</span>
+                        <span className="pp-card__date">{formatDate(w.publishedAt)}</span>
                       </div>
                       <h3 className="pp-card__title">{w.title}</h3>
                       {w.excerpt && <p className="pp-card__excerpt">{w.excerpt}</p>}

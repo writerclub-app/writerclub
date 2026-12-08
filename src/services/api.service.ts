@@ -4,7 +4,7 @@ const API_URL = import.meta.env.VITE_API_URL as string
 const MIN_TOKEN_IAT = 1794600000 // 2026-11-13 ~18h UTC
 
 /** Busca ou renova o JWT do Worker para o authId atual. */
-async function getToken(authId: string, forceRenew = false): Promise<string> {
+export async function getToken(authId: string, forceRenew = false): Promise<string> {
   if (!forceRenew) {
     const cached = sessionStorage.getItem('wc_api_token')
     if (cached) {
