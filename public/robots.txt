@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /u/
+Allow: /privacy
+
+# Bloquear rotas autenticadas
+Disallow: /feed
+Disallow: /explore
+Disallow: /writings/
+Disallow: /folders/
+Disallow: /profile
+Disallow: /auth/
+
+Sitemap: https://writerclub.app/sitemap.xml

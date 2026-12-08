@@ -121,7 +121,7 @@ export function LoginPage() {
     <div className="login-root">
       <GlobalControls />
 
-      <div className="login-wrapper">
+      <main className="login-wrapper">
 
         <header className="login-header">
           <div className="login-logomark" aria-hidden="true">✍️</div>
@@ -261,7 +261,7 @@ export function LoginPage() {
           className="login-notice"
           dangerouslySetInnerHTML={{ __html: t('auth.login.terms_notice') }}
         />
-      </div>
+      </main>
     </div>
   )
 }

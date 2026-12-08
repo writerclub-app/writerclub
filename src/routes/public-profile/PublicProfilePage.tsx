@@ -24,6 +24,28 @@ export function PublicProfilePage() {
   const [isFollowingLocal, setIsFollowingLocal] = useState(false)
   const [followError, setFollowError] = useState(false)
 
+  // SEO dinâmico
+  useEffect(() => {
+    if (!profile) return
+    const name = profile.displayName ?? profile.username ?? ''
+    const pageTitle = `${name} (@${profile.username}) | WriterClub`
+    document.title = pageTitle
+    const setMeta = (prop: string, val: string, attr = 'property') => {
+      let el = document.querySelector(`meta[${attr}="${prop}"]`) as HTMLMetaElement | null
+      if (!el) { el = document.createElement('meta'); el.setAttribute(attr, prop); document.head.appendChild(el) }
+      el.setAttribute('content', val)
+    }
+    const bio = profile.bio ? `${profile.bio} · ` : ''
+    const desc = `${bio}Escritas de ${name} no WriterClub.`
+    setMeta('og:title', pageTitle)
+    setMeta('og:description', desc)
+    setMeta('og:url', window.location.href)
+    setMeta('og:type', 'profile')
+    setMeta('twitter:title', pageTitle)
+    setMeta('twitter:description', desc)
+    return () => { document.title = 'WriterClub — Escreva sem pressa' }
+  }, [profile])
+
   useEffect(() => {
     if (!username) return
     fetchProfileGQL(username, 1, token?.authId)
@@ -116,6 +138,7 @@ export function PublicProfilePage() {
                     size="sm"
                     onClick={handleFollow}
                     disabled={followLoading}
+                    aria-label={followLoading ? t('follows.loading') : isFollowingLocal ? t('follows.unfollow') : t('follows.follow')}
                   >
                     {followLoading
                       ? <Loading size="sm" />

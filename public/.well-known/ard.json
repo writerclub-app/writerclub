@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ard.fyi/schema/ard.json",
+  "entries": [
+    {
+      "identifier": "urn:air:writerclub:webapp:writerclub",
+      "displayName": "WriterClub",
+      "type": "webapp",
+      "description": "O seu espaço para escrever sem pressa — poemas, contos, músicas e tudo mais.",
+      "url": "https://writerclub.app",
+      "logo": "https://writerclub.app/pwa-512x512.png"
+    },
+    {
+      "identifier": "urn:air:writerclub:resource:explore",
+      "displayName": "Explorar escritas",
+      "type": "resource",
+      "description": "Escritas publicadas pela comunidade WriterClub",
+      "url": "https://writerclub.app/explore"
+    },
+    {
+      "identifier": "urn:air:writerclub:resource:llms",
+      "displayName": "WriterClub LLMs",
+      "type": "resource",
+      "description": "Documentação do WriterClub para agentes de IA",
+      "url": "https://writerclub.app/llms.txt"
+    }
+  ]
+}

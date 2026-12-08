@@ -195,7 +195,8 @@
     "search_placeholder": "Cerca scritti o @utente...",
     "user_not_found": "Utente @{{username}} non trovato",
     "no_results": "Nessun risultato",
-    "results_count": "{{count}} risultato/i"
+    "results_count": "{{count}} risultato/i",
+    "clear_search": "Cancella ricerca"
   },
   "public": {
     "loading": "Caricamento…",
@@ -223,7 +224,8 @@
     "following": "Seguiti",
     "no_followers": "Ancora nessun follower.",
     "no_following": "Non segui ancora nessuno.",
-    "error": "Errore nel seguire. Riprova."
+    "error": "Errore nel seguire. Riprova.",
+    "loading": "Caricamento…"
   },
   "feed": {
     "loading": "Caricamento feed…",

@@ -1,15 +1,56 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" id="pwa-theme-color" content="#ffffff" />
     <meta name="color-scheme" id="pwa-color-scheme" content="light dark" />
+
+    <!-- SEO -->
+    <title>WriterClub — Escreva sem pressa</title>
+    <meta name="description" content="O seu espaço para escrever sem pressa — poemas, contos, músicas e tudo mais. Salve suas escritas, organize por pastas e compartilhe quando quiser." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://writerclub.app" />
+    <link rel="ard" href="/.well-known/ard.json" type="application/json" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://writerclub.app" />
+    <meta property="og:title" content="WriterClub — Escreva sem pressa" />
+    <meta property="og:description" content="O seu espaço para escrever sem pressa — poemas, contos, músicas e tudo mais." />
+    <meta property="og:image" content="https://writerclub.app/pwa-512x512.png" />
+    <meta property="og:locale" content="pt_BR" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="WriterClub — Escreva sem pressa" />
+    <meta name="twitter:description" content="O seu espaço para escrever sem pressa — poemas, contos, músicas e tudo mais." />
+    <meta name="twitter:image" content="https://writerclub.app/pwa-512x512.png" />
+
+    <!-- JSON-LD -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "WriterClub",
+      "description": "O seu espaço para escrever sem pressa — poemas, contos, músicas e tudo mais.",
+      "url": "https://writerclub.app",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "pt-BR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "BRL"
+      }
+    }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap">
-    <title>WriterClub</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap"></noscript>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
   <body>

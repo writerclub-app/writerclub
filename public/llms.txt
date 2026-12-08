@@ -1,0 +1,20 @@
+# WriterClub
+
+> O seu espaço para escrever sem pressa — poemas, contos, músicas e tudo mais.
+
+WriterClub é uma PWA de escrita criativa que permite criar, organizar e compartilhar textos. Suporta poemas, contos, letras de músicas e outros formatos. Os textos ficam salvos localmente (IndexedDB) com backup opcional na nuvem.
+
+## Funcionalidades
+
+- Escrita com editor rich text (Tiptap)
+- Organização por pastas
+- Publicação de textos com perfil público
+- Feed social e exploração de escritas da comunidade
+- Revisão de texto por IA (Llama 4 Scout)
+- Suporte a múltiplos idiomas: português, inglês, espanhol, italiano
+
+## Links
+
+- [Aplicativo](https://writerclub.app)
+- [Política de Privacidade](https://writerclub.app/privacy)
+- [Explorar escritas](https://writerclub.app/explore)

@@ -195,7 +195,8 @@
     "search_placeholder": "Buscar escritos ou @usuário...",
     "user_not_found": "Usuário @{{username}} não encontrado",
     "no_results": "Nenhum resultado encontrado",
-    "results_count": "{{count}} resultado(s)"
+    "results_count": "{{count}} resultado(s)",
+    "clear_search": "Limpar busca"
   },
   "public": {
     "loading": "Carregando…",
@@ -223,7 +224,8 @@
     "following": "Seguindo",
     "no_followers": "Nenhum seguidor ainda.",
     "no_following": "Não está seguindo ninguém ainda.",
-    "error": "Erro ao seguir. Tente novamente."
+    "error": "Erro ao seguir. Tente novamente.",
+    "loading": "Aguardando…"
   },
   "feed": {
     "loading": "Carregando feed…",

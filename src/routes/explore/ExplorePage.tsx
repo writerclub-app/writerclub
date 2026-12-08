@@ -117,8 +117,8 @@ export function ExplorePage() {
             aria-label={t('explore.search_placeholder')}
           />
           {query && (
-            <button className="explore-search__clear" onClick={() => setQuery('')}>
-              <XIcon />
+            <button className="explore-search__clear" onClick={() => setQuery('')} aria-label={t('explore.clear_search')}>
+              <XIcon aria-hidden="true" />
             </button>
           )}
         </div>

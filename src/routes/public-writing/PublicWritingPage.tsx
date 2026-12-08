@@ -64,6 +64,28 @@ export function PublicWritingPage() {
   const [profileLoaded, setProfileLoaded] = useState(false)
   const [contentRevealed, setContentRevealed] = useState(false)
 
+  // SEO dinâmico
+  useEffect(() => {
+    if (!writing) return
+    const author = writing.displayName ?? writing.username ?? ''
+    const pageTitle = writing.title
+      ? `${writing.title} — ${author} | WriterClub`
+      : `Escrita de ${author} | WriterClub`
+    document.title = pageTitle
+    const setMeta = (prop: string, val: string, attr = 'property') => {
+      let el = document.querySelector(`meta[${attr}="${prop}"]`) as HTMLMetaElement | null
+      if (!el) { el = document.createElement('meta'); el.setAttribute(attr, prop); document.head.appendChild(el) }
+      el.setAttribute('content', val)
+    }
+    setMeta('og:title', pageTitle)
+    setMeta('og:description', `Leia \u201c${writing.title ?? 'Escrita'}\u201d por ${author} no WriterClub.`)
+    setMeta('og:url', window.location.href)
+    setMeta('og:type', 'article')
+    setMeta('twitter:title', pageTitle)
+    setMeta('twitter:description', `Leia \u201c${writing.title ?? 'Escrita'}\u201d por ${author} no WriterClub.`)
+    return () => { document.title = 'WriterClub — Escreva sem pressa' }
+  }, [writing])
+
   useEffect(() => {
     if (!slug) return
     fetchPublicWriting(slug)
@@ -235,6 +257,7 @@ export function PublicWritingPage() {
                   className="pw-follow-btn"
                   disabled={followLoading}
                   onClick={() => void handleFollow()}
+                  aria-label={followLoading ? t('follows.loading') : isFollowingLocal ? t('follows.unfollow') : t('follows.follow')}
                 >
                   {followLoading ? '...' : isFollowingLocal ? t('follows.unfollow') : t('follows.follow')}
                 </Button>

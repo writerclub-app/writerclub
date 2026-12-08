@@ -195,7 +195,8 @@
     "search_placeholder": "Search writings or @username...",
     "user_not_found": "User @{{username}} not found",
     "no_results": "No results found",
-    "results_count": "{{count}} result(s)"
+    "results_count": "{{count}} result(s)",
+    "clear_search": "Clear search"
   },
   "public": {
     "loading": "Loading…",
@@ -223,7 +224,8 @@
     "following": "Following",
     "no_followers": "No followers yet.",
     "no_following": "Not following anyone yet.",
-    "error": "Failed to follow. Please try again."
+    "error": "Failed to follow. Please try again.",
+    "loading": "Loading…"
   },
   "feed": {
     "loading": "Loading feed…",

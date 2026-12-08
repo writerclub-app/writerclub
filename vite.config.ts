@@ -14,8 +14,11 @@ export default defineConfig({
       manifest: {
         name: 'WriterClub',
         short_name: 'WriterClub',
-        description: 'Your creative writing space',
+        description: 'O seu espaço para escrever sem pressa — poemas, contos, músicas e tudo mais.',
         theme_color: '#6366F1',
+        lang: 'pt-BR',
+        dir: 'ltr',
+        categories: ['productivity', 'lifestyle'],
         background_color: '#0F0F1A',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
