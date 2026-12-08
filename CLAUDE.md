@@ -232,18 +232,16 @@ const warnings: string[] = (() => {
 Performs a full structured review of a writing. Requires auth token.
 
 ```graphql
-query ReviewWriting($id: String!) {
-  reviewWriting(id: $id) {
-    grammar
-    style
-    coherence
+query ReviewWriting($writingId: ID!) {
+  reviewWriting(writingId: $writingId) {
+    feedback
     suggestions
-    overall
   }
 }
 ```
 
-The `id` passed is the writing's `local_id` (IndexedDB UUID). The API fetches the writing by `local_id + author_id` (ownership check), strips HTML, and sends to Llama 4 Scout.
+Returns `{ feedback: String!, suggestions: [String!]! }`.
+The `writingId` passed is the writing's `local_id` (IndexedDB UUID). The API fetches the writing by `local_id + author_id` (ownership check), strips HTML, and sends to Llama 4 Scout.
 
 **Frontend usage:** called from the editor via TanStack Query (`useQuery`), result displayed in a centered modal (`editor-modal--review`).
 
