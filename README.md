@@ -21,6 +21,8 @@ WriterClub is an offline-first creative writing app with rich text support, fold
 | PWA | vite-plugin-pwa |
 | Cloud DB | Cloudflare D1 (full backup, all writings) |
 | AI | Cloudflare Workers AI — Llama 4 Scout 17B (creative commands, content classification and writing review) |
+| Tests | Vitest + Testing Library |
+| Quality | ESLint (jsx-a11y, i18next), husky + lint-staged pre-commit, i18n key check |
 | CI | GitHub Actions — AI code review on pull requests (Gemini) |
 | API | GraphQL (graphql-yoga) + REST (Hono) |
 | Deploy | Cloudflare Pages |
@@ -59,8 +61,7 @@ src/
 │   ├── editor/      # Tiptap + Toolbar
 │   ├── layout/      # Navbar, Header
 │   ├── writing/     # WritingCard, WritingList, WritingForm
-│   ├── folder/      # FolderTree, FolderItem
-│   └── backup/      # BackupProvider, BackupStatus
+│   └── folder/      # FolderTree, FolderItem
 ├── hooks/           # Orchestration hooks
 ├── services/        # Business logic
 ├── db/              # Dexie schema + IndexedDB access
@@ -99,7 +100,23 @@ npm run dev
 # Production build
 # Run in: writerclub/
 npm run build
+
+# Unit tests
+# Run in: writerclub/
+pnpm test
+
+# Lint (ESLint + accessibility + i18n rules)
+# Run in: writerclub/
+pnpm lint
+
+# Check that all locales have the same keys
+# Run in: writerclub/
+pnpm check:i18n
 ```
+
+### Git hooks
+
+On `pnpm install`, husky installs a `pre-commit` hook that runs ESLint and the related unit tests on the staged `.ts`/`.tsx` files, and the i18n key check. A commit is blocked when any of them fails. More details in `CLAUDE.md` (Quality Checks & Git Hooks).
 
 ## Principles
 
