@@ -63,7 +63,8 @@
     "writings_count_plural": "{{count}} escritos",
     "draft": "Borrador",
     "published": "Publicado",
-    "access_public_url": "Acceder a URL pública"
+    "access_public_url": "Acceder a URL pública",
+    "untitled": "Sin título"
   },
   "editor": {
     "placeholder": "Empieza a escribir…",
@@ -96,7 +97,8 @@
     "save_redirecting": "Redirigiendo en {{count}}s...",
     "review_ai": "Revisar con IA",
     "review_modal_title": "Revisión con IA",
-    "review_loading": "Analizando tu texto…"
+    "review_loading": "Analizando tu texto…",
+    "saving": "Guardando…"
   },
   "profile": {
     "title": "Perfil",
@@ -122,7 +124,9 @@
     "stat_followers": "Seguidores",
     "stat_following": "Siguiendo",
     "recent_writings": "Escritos recientes",
-    "no_writings": "Sin escritos aún"
+    "no_writings": "Sin escritos aún",
+    "install_app": "Instalar app",
+    "install": "Instalar"
   },
   "username_setup": {
     "title": "Elige tu nombre de escritor",
@@ -169,7 +173,8 @@
     "cannot_undo": "Esta acción no se puede deshacer.",
     "edit": "Editar",
     "retry": "Reintentar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "back": "Volver"
   },
   "writing": {
     "delete": "Eliminar texto",
@@ -207,7 +212,8 @@
     "save": "Guardar",
     "more_from": "Más de",
     "see_all_writings": "Ver todos los escritos",
-    "unlike": "No me gusta"
+    "unlike": "No me gusta",
+    "min": "min"
   },
   "follows": {
     "follow": "Seguir",
@@ -254,5 +260,21 @@
     "mystery": "Misterio",
     "social": "Social",
     "spirituality": "Espiritualidad"
+  },
+  "settings": {
+    "language": "Idioma"
+  },
+  "ai": {
+    "tools": "Herramientas de IA",
+    "complete": "Completar",
+    "rewrite": "Reescribir",
+    "rhyme": "Rima",
+    "title": "Título",
+    "continue_in": "Continuar en:",
+    "generating": "Generando…",
+    "dismiss": "Descartar",
+    "cancel": "Cancelar",
+    "accept": "Aceptar",
+    "error_retry": "Error — inténtalo de nuevo"
   }
 }

@@ -26,13 +26,16 @@ export function ConfirmDialog({ open, title, description, confirmLabel, onConfir
   if (!open) return null
 
   return (
-    <div className="cdialog-overlay" onClick={onCancel} role="presentation">
+    <div
+      className="cdialog-overlay"
+      onClick={(e) => { if (e.target === e.currentTarget) onCancel() }}
+      role="presentation"
+    >
       <div
         className="cdialog-sheet"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="cdialog-title"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="cdialog-drag" />
         <p id="cdialog-title" className="cdialog-title">{title}</p>

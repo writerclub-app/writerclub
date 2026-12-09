@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Button } from '@awakr/awake-ui/button'
 import { Loading } from '@awakr/awake-ui/loading'
 import { CheckIcon, XIcon } from '@/components/ui/icons'
@@ -31,13 +32,14 @@ export function AIActionBar({
   onPickOption,
   onSelectLang,
 }: Props) {
+  const { t } = useTranslation()
   return (
-    <div className="ai-action-bar" role="toolbar" aria-label="AI tools">
+    <div className="ai-action-bar" role="toolbar" aria-label={t('ai.tools')}>
 
       {state.status === 'idle' && (
         <div className="ai-action-bar__idle">
           <Button variant="ghost" size="sm" onClick={() => onRun('complete')}>
-            ✦ Complete
+            ✦ {t('ai.complete')}
           </Button>
           <Button
             variant="ghost"
@@ -45,7 +47,7 @@ export function AIActionBar({
             disabled={!hasSelection}
             onClick={() => onRun('rewrite')}
           >
-            ✦ Rewrite
+            ✦ {t('ai.rewrite')}
           </Button>
           <Button
             variant="ghost"
@@ -53,23 +55,23 @@ export function AIActionBar({
             disabled={!hasSelection}
             onClick={() => onRun('suggest-rhyme')}
           >
-            ♪ Rhyme
+            ♪ {t('ai.rhyme')}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => onRun('suggest-title')}>
-            T Title
+            T {t('ai.title')}
           </Button>
         </div>
       )}
 
       {state.status === 'lang-select' && (
         <div className="ai-action-bar__lang">
-          <span className="ai-action-bar__label">Continue in:</span>
+          <span className="ai-action-bar__label">{t('ai.continue_in')}</span>
           {LANG_OPTIONS.map(({ lang, label }) => (
             <Button key={lang} variant="outline" size="sm" onClick={() => onSelectLang(lang)}>
               {label}
             </Button>
           ))}
-          <Button variant="ghost" size="sm" aria-label="Dismiss" onClick={onDismiss}>
+          <Button variant="ghost" size="sm" aria-label={t('ai.dismiss')} onClick={onDismiss}>
             <XIcon />
           </Button>
         </div>
@@ -78,8 +80,8 @@ export function AIActionBar({
       {state.status === 'loading' && (
         <div className="ai-action-bar__loading">
           <Loading size="sm" />
-          <span className="ai-action-bar__label">Generating…</span>
-          <Button variant="ghost" size="sm" aria-label="Cancel" onClick={onDismiss}>
+          <span className="ai-action-bar__label">{t('ai.generating')}</span>
+          <Button variant="ghost" size="sm" aria-label={t('ai.cancel')} onClick={onDismiss}>
             <XIcon />
           </Button>
         </div>
@@ -87,8 +89,8 @@ export function AIActionBar({
 
       {state.status === 'error' && (
         <div className="ai-action-bar__error">
-          <span className="ai-action-bar__label">{state.message ?? 'Error — try again'}</span>
-          <Button variant="ghost" size="sm" aria-label="Dismiss" onClick={onDismiss}>
+          <span className="ai-action-bar__label">{state.message ?? t('ai.error_retry')}</span>
+          <Button variant="ghost" size="sm" aria-label={t('ai.dismiss')} onClick={onDismiss}>
             <XIcon />
           </Button>
         </div>
@@ -100,10 +102,10 @@ export function AIActionBar({
             {state.text}
           </span>
           <div className="ai-action-bar__actions">
-            <Button variant="primary" size="sm" aria-label="Accept" onClick={onAccept}>
-              <CheckIcon /> Accept
+            <Button variant="primary" size="sm" aria-label={t('ai.accept')} onClick={onAccept}>
+              <CheckIcon /> {t('ai.accept')}
             </Button>
-            <Button variant="ghost" size="sm" aria-label="Dismiss" onClick={onDismiss}>
+            <Button variant="ghost" size="sm" aria-label={t('ai.dismiss')} onClick={onDismiss}>
               <XIcon />
             </Button>
           </div>
@@ -117,7 +119,7 @@ export function AIActionBar({
               {opt}
             </Button>
           ))}
-          <Button variant="ghost" size="sm" aria-label="Dismiss" onClick={onDismiss}>
+          <Button variant="ghost" size="sm" aria-label={t('ai.dismiss')} onClick={onDismiss}>
             <XIcon />
           </Button>
         </div>

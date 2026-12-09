@@ -63,7 +63,8 @@
     "writings_count_plural": "{{count}} scritti",
     "draft": "Bozza",
     "published": "Pubblicato",
-    "access_public_url": "Accedi all'URL pubblica"
+    "access_public_url": "Accedi all'URL pubblica",
+    "untitled": "Senza titolo"
   },
   "editor": {
     "placeholder": "Inizia a scrivere…",
@@ -96,7 +97,8 @@
     "save_redirecting": "Reindirizzamento in {{count}}s...",
     "review_ai": "Revisione con IA",
     "review_modal_title": "Revisione con IA",
-    "review_loading": "Analisi del testo in corso…"
+    "review_loading": "Analisi del testo in corso…",
+    "saving": "Salvataggio…"
   },
   "profile": {
     "title": "Profilo",
@@ -122,7 +124,9 @@
     "stat_followers": "Follower",
     "stat_following": "Seguiti",
     "recent_writings": "Scritti recenti",
-    "no_writings": "Nessuno scritto ancora"
+    "no_writings": "Nessuno scritto ancora",
+    "install_app": "Installa app",
+    "install": "Installa"
   },
   "username_setup": {
     "title": "Scegli il tuo nome da scrittore",
@@ -169,7 +173,8 @@
     "cannot_undo": "Questa azione non può essere annullata.",
     "edit": "Modifica",
     "retry": "Riprova",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "back": "Indietro"
   },
   "writing": {
     "delete": "Elimina testo",
@@ -207,7 +212,8 @@
     "save": "Salva",
     "more_from": "Altro da",
     "see_all_writings": "Vedi tutti gli scritti",
-    "unlike": "Non mi piace più"
+    "unlike": "Non mi piace più",
+    "min": "min"
   },
   "follows": {
     "follow": "Segui",
@@ -254,5 +260,21 @@
     "mystery": "Mistero",
     "social": "Sociale",
     "spirituality": "Spiritualità"
+  },
+  "settings": {
+    "language": "Lingua"
+  },
+  "ai": {
+    "tools": "Strumenti IA",
+    "complete": "Completa",
+    "rewrite": "Riscrivi",
+    "rhyme": "Rima",
+    "title": "Titolo",
+    "continue_in": "Continua in:",
+    "generating": "Generazione…",
+    "dismiss": "Ignora",
+    "cancel": "Annulla",
+    "accept": "Accetta",
+    "error_retry": "Errore — riprova"
   }
 }

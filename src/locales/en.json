@@ -63,7 +63,8 @@
     "writings_count_plural": "{{count}} writings",
     "draft": "Draft",
     "published": "Published",
-    "access_public_url": "Access public URL"
+    "access_public_url": "Access public URL",
+    "untitled": "Untitled"
   },
   "editor": {
     "placeholder": "Start writing…",
@@ -96,7 +97,8 @@
     "save_redirecting": "Redirecting in {{count}}s...",
     "review_ai": "AI Review",
     "review_modal_title": "AI Review",
-    "review_loading": "Analysing your text…"
+    "review_loading": "Analysing your text…",
+    "saving": "Saving…"
   },
   "profile": {
     "title": "Profile",
@@ -122,7 +124,9 @@
     "stat_followers": "Followers",
     "stat_following": "Following",
     "recent_writings": "Recent writings",
-    "no_writings": "No writings yet"
+    "no_writings": "No writings yet",
+    "install_app": "Install app",
+    "install": "Install"
   },
   "username_setup": {
     "title": "Choose your writer name",
@@ -169,7 +173,8 @@
     "cannot_undo": "This action cannot be undone.",
     "edit": "Edit",
     "retry": "Try again",
-    "close": "Close"
+    "close": "Close",
+    "back": "Back"
   },
   "writing": {
     "delete": "Delete writing",
@@ -207,7 +212,8 @@
     "save": "Save",
     "more_from": "More from",
     "see_all_writings": "See all writings",
-    "unlike": "Unlike"
+    "unlike": "Unlike",
+    "min": "min"
   },
   "follows": {
     "follow": "Follow",
@@ -254,5 +260,21 @@
     "mystery": "Mystery",
     "social": "Social",
     "spirituality": "Spirituality"
+  },
+  "settings": {
+    "language": "Language"
+  },
+  "ai": {
+    "tools": "AI tools",
+    "complete": "Complete",
+    "rewrite": "Rewrite",
+    "rhyme": "Rhyme",
+    "title": "Title",
+    "continue_in": "Continue in:",
+    "generating": "Generating…",
+    "dismiss": "Dismiss",
+    "cancel": "Cancel",
+    "accept": "Accept",
+    "error_retry": "Error — try again"
   }
 }

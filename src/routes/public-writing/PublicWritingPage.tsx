@@ -279,7 +279,7 @@ export function PublicWritingPage() {
             {wordCount > 0 && (
               <span className="pw-footer__item">
                 <EditIcon />
-                {wordCount} {t('public.words')} · ~{mins} min {t('public.read')}
+                {wordCount} {t('public.words')} · ~{mins} {t('public.min')} {t('public.read')}
               </span>
             )}
           </footer>
