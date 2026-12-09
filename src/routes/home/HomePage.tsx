@@ -12,6 +12,7 @@ import { deleteWriting } from '@/services/writing.service'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { db } from '@/db'
 import { loadToken } from '@/services/auth.service'
+import { useToast } from '@awakr/awake-ui/toast'
 import { useSyncBackup } from '@/hooks/useSyncBackup'
 import { fetchMyProfile } from '@/services/api.service'
 import type { Writing } from '@/types/writing'
@@ -25,6 +26,7 @@ export function HomePage() {
   const navigate = useNavigate()
 
   const token = loadToken()
+  const { toast } = useToast()
   useSyncBackup(token?.authId ?? null)
 
   const [filter, setFilter] = useState<Filter>('all')
@@ -116,10 +118,14 @@ export function HomePage() {
   }
 
   async function confirmDeleteWriting() {
-    if (!deletingWriting) return
-    await deleteWriting(deletingWriting.id)
-    setWritings((prev) => prev.filter((w) => w.id !== deletingWriting.id))
-    setDeletingWriting(undefined)
+    if (!deletingWriting || !token) return
+    try {
+      await deleteWriting(deletingWriting.id, token.authId)
+      setWritings((prev) => prev.filter((w) => w.id !== deletingWriting.id))
+      setDeletingWriting(undefined)
+    } catch {
+      toast({ message: t('writing.delete_error'), variant: 'error' })
+    }
   }
 
   return (

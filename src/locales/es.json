@@ -173,16 +173,8 @@
   },
   "writing": {
     "delete": "Eliminar texto",
-    "confirm_delete": "¿Seguro que quieres eliminar \"{{title}}\"?"
-  },
-  "backup": {
-    "title": "Copia de seguridad automática",
-    "connected": "Conectado",
-    "sync_now": "Hacer copia ahora",
-    "syncing": "Sincronizando…",
-    "synced": "Guardado",
-    "last_sync": "Último backup",
-    "auto_info": "Tus escritos se guardan automáticamente en Google Drive cada vez que editas."
+    "confirm_delete": "¿Seguro que quieres eliminar \"{{title}}\"?",
+    "delete_error": "No se pudo eliminar el texto. Revisa tu conexión e inténtalo de nuevo."
   },
   "explore": {
     "title": "Explorar",

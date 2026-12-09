@@ -3,8 +3,6 @@ import type { OAuthProvider } from '@/types/profile'
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string
 
-// Drive backup storage keys (must match google-drive.provider.ts)
-
 // ─── Google OAuth2 Token Client (popup, sem FedCM, sem client_secret) ────────
 
 type TokenResponse = {
@@ -53,7 +51,7 @@ export function initiateGoogleLogin(
 
   const client = google.accounts.oauth2.initTokenClient({
     client_id: GOOGLE_CLIENT_ID,
-    scope: 'openid email profile https://www.googleapis.com/auth/drive.file',
+    scope: 'openid email profile',
     callback: async (response: TokenResponse) => {
       if (response.error || !response.access_token) {
         onError()
@@ -73,9 +71,6 @@ export function initiateGoogleLogin(
           displayName: userInfo.name,
           avatarUrl: userInfo.picture,
         }
-        // Auto-configure Google Drive backup with the same token
-        try {
-        } catch { /* ignore */ }
         onSuccess(token)
       } catch {
         onError()
