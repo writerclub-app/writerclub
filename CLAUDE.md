@@ -22,6 +22,8 @@ This file tells AI assistants everything they need to know to work in this codeb
 | Cloud DB | Cloudflare D1 (SQLite serverless) — full cloud backup for ALL writings |
 | AI | Cloudflare Workers AI — Llama 4 Scout 17B (creative commands, content classification and writing review) |
 | API | GraphQL (graphql-yoga) + REST (Hono) — via `writerclub-api` |
+| Tests | Vitest + Testing Library (jsdom) |
+| Quality gates | ESLint (+ jsx-a11y, i18next) · husky + lint-staged pre-commit · `scripts/check-i18n.mjs` |
 | Deploy | Cloudflare Pages |
 
 ---
@@ -102,10 +104,12 @@ interface BackupProvider {
 
 ## i18n Rules
 
-- Locale files: `src/locales/{pt,en,es,it}/translation.json`
+- Locale files: `src/locales/{pt,en,es,it}.json`
 - Default language: `pt`
 - Key format: `snake_case` grouped by feature, e.g. `editor.toolbar.bold`
-- When adding a new string, add the key to **all 4 locale files** (use the Portuguese value as a placeholder for missing translations).
+- When adding a new string, add the key to **all 4 locale files**. `scripts/check-i18n.mjs` fails the commit if any locale has a key the others do not, or if a literal `t('a.b')` in `src/` has no matching key in `en.json` (plural forms `_one`/`_other` are accepted).
+- No literal text inside JSX: the ESLint rule `i18next/no-literal-string` (mode `jsx-text-only`) reports it as an error. Symbols/emoji-only text, numbers, punctuation, `CONSTANTS` and the `writerclub.app/@` URL are exempt, and so are test files and `src/routes/privacy/` (legal text, intentionally static and bilingual).
+- Known gap: the SEO strings set in `PublicWritingPage` / `PublicProfilePage` and the `PrivacyPage` text are static, not i18n keys.
 
 ---
 
@@ -269,6 +273,20 @@ The `writingId` passed is the writing's `local_id` (IndexedDB UUID). The API fet
 
 ---
 
+## Quality Checks & Git Hooks
+
+Husky runs `.husky/pre-commit` on every `git commit` (installed by the `prepare` script on `pnpm install`; `git config core.hooksPath` should print `.husky/_`):
+
+1. `lint-staged` — for staged `*.ts` / `*.tsx` files: `eslint` (errors block the commit, warnings do not) and `vitest related --run --passWithNoTests` (only the tests that import the changed files; files without any related test pass silently). lint-staged hides the output of tasks that pass.
+2. `node scripts/check-i18n.mjs` — locale key parity and missing-key check (see "i18n Rules"). It always runs, even for commits that only touch JSON.
+
+- **Accessibility (WCAG):** `eslint-plugin-jsx-a11y` recommended rules. Modal backdrops use `role="presentation"` and close only when the click target is the backdrop itself; `autoFocus` is not allowed.
+- **Warnings that remain** (existing code, not blocking): `react-hooks/set-state-in-effect` (setState called directly inside an effect, in 7 files), `react-refresh/only-export-components` (`UsernameContext.tsx`) and one `exhaustive-deps` in `HomePage.tsx`.
+- **Tests** live next to the code (`*.test.ts(x)`): `utils/slugify`, `utils/username`, `services/writing.service` (delete goes to the API before Dexie; failure keeps the local copy), `hooks/useWritingEditor` (a first save syncs the new id to D1), `LoginPage`, `AuthCallbackPage` (placeholder, asserts nothing). `src/test/setup.ts` polyfills `window.matchMedia` for jsdom. Screens such as `HomePage`, `FolderPage` and `ProfileEditPage`, `useSyncBackup` and `api.service` have no tests.
+- Bypass in an emergency with `git commit --no-verify` (the CI does not replace these checks: it only builds and runs the AI review).
+
+---
+
 ## Useful Commands
 
 ```bash
@@ -283,6 +301,18 @@ npm run build
 # Type check
 # Run in: writerclub/
 npx tsc --noEmit
+
+# Unit tests
+# Run in: writerclub/
+pnpm test
+
+# Lint (ESLint + jsx-a11y + i18next)
+# Run in: writerclub/
+pnpm lint
+
+# i18n key check
+# Run in: writerclub/
+pnpm check:i18n
 
 # Preview build
 # Run in: writerclub/
@@ -308,4 +338,5 @@ Update this file when:
 - Auth providers or the backup/sync behavior change
 - The AI worker command list or the AI model changes
 - SEO assets, CI workflows or deploy steps change
+- Tests, lint rules, git hooks or `scripts/check-i18n.mjs` change
 - A new global code rule is established
