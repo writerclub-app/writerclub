@@ -1,5 +1,3 @@
-export type BackupProviderName = 'google-drive' | 'onedrive'
-
 export type OAuthProvider = 'google' | 'microsoft' | 'email'
 
 // Stored locally in Dexie (full profile)
@@ -12,7 +10,6 @@ export interface Profile {
   bio?: string
   avatarUrl?: string
   oauthProvider: OAuthProvider
-  backupProvider?: BackupProviderName
   createdAt: Date
   updatedAt: Date
 }

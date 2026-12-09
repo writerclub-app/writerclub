@@ -48,26 +48,24 @@ function PtContent() {
       <h2>2. Como usamos seus dados</h2>
       <ul>
         <li>Autenticar você com segurança via Google OAuth 2.0.</li>
-        <li>Exibir e sincronizar suas escritas entre dispositivos (quando você habilita o backup).</li>
+        <li>Exibir e sincronizar suas escritas entre dispositivos (quando você está conectado).</li>
         <li>Não usamos seus dados para publicidade, rastreamento ou venda a terceiros.</li>
       </ul>
 
       <h2>3. Armazenamento</h2>
       <p>
         Suas escritas são armazenadas <strong>localmente no seu dispositivo</strong> (IndexedDB).
-        Opcionalmente, você pode habilitar o backup automático — disponível via <strong>GitHub Gist</strong> ou <strong>Google Drive</strong>.
-        Nenhum dado é armazenado em servidores da WriterClub sem sua autorização explícita.
+        Quando você está conectado, uma cópia delas também é sincronizada com a nossa nuvem (Cloudflare D1),
+        o que permite restaurá-las em outro dispositivo e publicá-las no seu perfil público.
       </p>
 
-      <h2>4. Integração com Google Drive</h2>
+      <h2>4. Login com Google</h2>
       <p>
-        Se você optar pelo backup via Google Drive, o WriterClub solicita apenas o escopo <code>drive.file</code>,
-        que permite ao app criar, ler e atualizar <strong>exclusivamente os arquivos que ele mesmo criou</strong>
-        — uma pasta chamada <em>WriterClub</em> no seu Drive. O app não tem acesso a nenhum outro arquivo da sua conta Google Drive.
+        Ao entrar com o Google, o WriterClub solicita apenas os escopos <code>openid</code>, <code>email</code> e <code>profile</code>.
+        Não temos acesso ao seu Google Drive nem a outros dados da sua conta Google.
       </p>
       <p>
-        O token de acesso ao Google Drive é armazenado apenas no seu dispositivo (localStorage) e nunca é enviado
-        para servidores de terceiros.
+        O token de acesso é armazenado apenas no seu dispositivo (localStorage).
       </p>
 
       <h2>5. Compartilhamento de dados</h2>
@@ -133,25 +131,24 @@ function EnContent() {
       <h2>2. How we use your data</h2>
       <ul>
         <li>To authenticate you securely via Google OAuth 2.0.</li>
-        <li>To display and sync your writings across devices (when you enable backup).</li>
+        <li>To display and sync your writings across devices (when you are signed in).</li>
         <li>We do not use your data for advertising, tracking, or selling to third parties.</li>
       </ul>
 
       <h2>3. Storage</h2>
       <p>
         Your writings are stored <strong>locally on your device</strong> (IndexedDB).
-        Optionally, you can enable automatic backup — available via <strong>GitHub Gist</strong> or <strong>Google Drive</strong>.
-        No data is stored on WriterClub servers without your explicit authorization.
+        When you are signed in, a copy is also synced to our cloud (Cloudflare D1),
+        which lets you restore them on another device and publish them on your public profile.
       </p>
 
-      <h2>4. Google Drive integration</h2>
+      <h2>4. Google sign-in</h2>
       <p>
-        If you choose Google Drive backup, WriterClub requests only the <code>drive.file</code> scope,
-        which allows the app to create, read, and update <strong>only the files it created itself</strong>
-        — a folder named <em>WriterClub</em> in your Drive. The app has no access to any other files in your Google Drive account.
+        When you sign in with Google, WriterClub requests only the <code>openid</code>, <code>email</code> and <code>profile</code> scopes.
+        We have no access to your Google Drive or other data in your Google account.
       </p>
       <p>
-        The Google Drive access token is stored only on your device (localStorage) and is never sent to third-party servers.
+        The access token is stored only on your device (localStorage).
       </p>
 
       <h2>5. Data sharing</h2>

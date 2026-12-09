@@ -64,6 +64,9 @@ export function useWritingEditor({ writing }: UseWritingEditorOptions = {}) {
 
     const content = getContent()
     const pub = overridePublic ?? isPublic
+    // `writingId` is stale inside this closure after createWriting (setState is async),
+    // so keep the id of a just-created writing in a local variable for the D1 sync below.
+    let currentId = writingId
 
     try {
       if (writingId) {
@@ -80,6 +83,7 @@ export function useWritingEditor({ writing }: UseWritingEditorOptions = {}) {
           contentWarnings: warnings ?? [],
         })
         setWritingId(created.id)
+        currentId = created.id
       }
       setSaveStatus('saved')
       if (pub) setIsPublic(true)
@@ -89,7 +93,6 @@ export function useWritingEditor({ writing }: UseWritingEditorOptions = {}) {
         .normalize('NFD').replace(/[̀-ͯ]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '')
-      const currentId = writingId
       const excerpt = editorRef.current?.getText().slice(0, 200) ?? ''
       void upsertWritingToAPI(token.authId, {
         localId: currentId ?? '',

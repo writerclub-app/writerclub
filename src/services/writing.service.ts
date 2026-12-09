@@ -1,5 +1,6 @@
 
 import { db } from '@/db'
+import { unpublishWritingFromAPI } from '@/services/api.service'
 import { slugify } from '@/utils/slugify'
 import type { Writing, WritingCreate, WritingUpdate } from '@/types/writing'
 
@@ -29,6 +30,13 @@ export async function updateWriting(id: string, data: Omit<WritingUpdate, 'updat
   await db.writings.update(id, patch)
 }
 
-export async function deleteWriting(id: string): Promise<void> {
+/**
+ * Deletes a writing from the cloud copy (D1) first and then from the local Dexie.
+ * If the cloud call fails the error is thrown and nothing is deleted locally —
+ * otherwise `useSyncBackup` would restore the writing on the next app open and a
+ * public writing would stay online.
+ */
+export async function deleteWriting(id: string, authId: string): Promise<void> {
+  await unpublishWritingFromAPI(authId, id)
   await db.writings.delete(id)
 }

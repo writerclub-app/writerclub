@@ -17,7 +17,7 @@ This file tells AI assistants everything they need to know to work in this codeb
 | Global State | Zustand (theme and palette) |
 | i18n | react-i18next — PT · EN · ES · IT |
 | PWA | vite-plugin-pwa |
-| Compression | fflate — installed but currently unused (it was for the removed BYOS backup) |
+| Compression | fflate — installed but unused (leftover from the removed BYOS backup) |
 | Backup | BYOS (Google Drive / OneDrive / GitHub Gist) was removed — Cloudflare D1 is the only cloud copy |
 | Cloud DB | Cloudflare D1 (SQLite serverless) — full cloud backup for ALL writings |
 | AI | Cloudflare Workers AI — Llama 4 Scout 17B (creative commands, content classification and writing review) |
@@ -176,7 +176,7 @@ BYOS (Bring Your Own Storage) was **removed**: there is no Google Drive, OneDriv
 - **Auth:** Google OAuth (GSI token client) and email/password (`registerWithEmail` / `loginWithEmail`). The Microsoft button is disabled ("coming soon") and there is no GitHub login. `AuthCallbackPage` is reserved for future OAuth redirect flows.
 - **Writes:** saving a writing stores it in Dexie and syncs it to D1 through the API (see "Save & Publish Flow").
 - **Restore:** `useSyncBackup` restores writings from D1 into Dexie when the app opens (D1 wins if its `updatedAt` is newer).
-- **Leftovers from BYOS** (no importers found on 2026-12-08, remove before building on them): `src/services/backup/` (Drive provider and an empty Gist stub), `backup.service.ts` (`getActiveProvider()` returns `null`), `store/backupStore.ts`, `components/backup/BackupStatus`, `utils/compress.ts`, the `fflate` dependency and the `backup.*` locale keys. `ProfileEditPage` still renders an empty "Automatic backup" heading, `PrivacyPage` still describes the Drive/Gist backup, and the Google login still requests the `drive.file` scope.
+- **Leftover:** the `fflate` dependency in `package.json` is no longer used (it was for the removed BYOS backup). Remove it together with a lockfile update (`pnpm remove fflate`).
 
 ---
 

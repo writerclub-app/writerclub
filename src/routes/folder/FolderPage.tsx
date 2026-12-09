@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@awakr/awake-ui/button'
+import { useToast } from '@awakr/awake-ui/toast'
 import { WritingCard } from '@/components/writings/WritingCard'
 import { WritingCardSkeleton } from '@/components/writings/WritingCardSkeleton'
 import { ArrowLeftIcon } from '@/components/ui/icons'
 import { getFolderById } from '@/services/folder.service'
 import { deleteWriting } from '@/services/writing.service'
+import { loadToken } from '@/services/auth.service'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { db } from '@/db'
 import type { Writing } from '@/types/writing'
@@ -19,6 +21,8 @@ export function FolderPage() {
   const { id } = useParams<{ id: string }>()
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { toast } = useToast()
+  const token = loadToken()
 
   const [folder, setFolder] = useState<Folder | null>(null)
   const [writings, setWritings] = useState<Writing[]>([])
@@ -51,10 +55,14 @@ export function FolderPage() {
   ]
 
   async function confirmDeleteWriting() {
-    if (!deletingWriting) return
-    await deleteWriting(deletingWriting.id)
-    setWritings((prev) => prev.filter((w) => w.id !== deletingWriting.id))
-    setDeletingWriting(undefined)
+    if (!deletingWriting || !token) return
+    try {
+      await deleteWriting(deletingWriting.id, token.authId)
+      setWritings((prev) => prev.filter((w) => w.id !== deletingWriting.id))
+      setDeletingWriting(undefined)
+    } catch {
+      toast({ message: t('writing.delete_error'), variant: 'error' })
+    }
   }
 
   return (

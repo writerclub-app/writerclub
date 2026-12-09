@@ -203,13 +203,6 @@ export function ProfileEditPage() {
 
           <Separator className="profile-sep" />
 
-          <Separator className="profile-sep" />
-
-          {/* Backup (BYOS) */}
-          <div className="profile-section-title">{t('backup.title')}</div>
-
-          <Separator className="profile-sep" />
-
           {/* Save */}
           <Button
             variant="primary"

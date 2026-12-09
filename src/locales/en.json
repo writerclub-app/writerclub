@@ -173,16 +173,8 @@
   },
   "writing": {
     "delete": "Delete writing",
-    "confirm_delete": "Are you sure you want to delete \"{{title}}\"?"
-  },
-  "backup": {
-    "title": "Automatic backup",
-    "connected": "Connected",
-    "sync_now": "Backup now",
-    "syncing": "Syncing…",
-    "synced": "Saved",
-    "last_sync": "Last backup",
-    "auto_info": "Your writings are automatically saved to Google Drive whenever you edit."
+    "confirm_delete": "Are you sure you want to delete \"{{title}}\"?",
+    "delete_error": "Could not delete the writing. Check your connection and try again."
   },
   "explore": {
     "title": "Explore",
