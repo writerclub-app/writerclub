@@ -61,8 +61,12 @@ export function FolderModal({ folder, onClose, onSaved }: FolderModalProps) {
   }
 
   return (
-    <div className="fmodal-backdrop" onClick={onClose} role="presentation">
-      <div className="fmodal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal aria-labelledby="fmodal-title">
+    <div
+      className="fmodal-backdrop"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+      role="presentation"
+    >
+      <div className="fmodal" role="dialog" aria-modal aria-labelledby="fmodal-title">
         <div className="fmodal__drag" aria-hidden />
 
         <p className="fmodal__emoji" aria-hidden>📁</p>

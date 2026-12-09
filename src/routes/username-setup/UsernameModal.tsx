@@ -82,8 +82,12 @@ export function UsernameModal({ required = false, warningMessage }: UsernameModa
   }
 
   return (
-    <div className="umodal-backdrop" onClick={required ? undefined : closeModal}>
-      <div className="umodal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+    <div
+      className="umodal-backdrop"
+      onClick={(e) => { if (!required && e.target === e.currentTarget) closeModal() }}
+      role="presentation"
+    >
+      <div className="umodal" role="dialog" aria-modal="true">
         <div className="umodal__emoji">🖊️</div>
 
         <h2 className="umodal__title">{t('username_setup.title')}</h2>

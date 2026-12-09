@@ -212,7 +212,8 @@
     "save": "Salva",
     "more_from": "Altro da",
     "see_all_writings": "Vedi tutti gli scritti",
-    "unlike": "Non mi piace più"
+    "unlike": "Non mi piace più",
+    "min": "min"
   },
   "follows": {
     "follow": "Segui",
@@ -262,5 +263,18 @@
   },
   "settings": {
     "language": "Lingua"
+  },
+  "ai": {
+    "tools": "Strumenti IA",
+    "complete": "Completa",
+    "rewrite": "Riscrivi",
+    "rhyme": "Rima",
+    "title": "Titolo",
+    "continue_in": "Continua in:",
+    "generating": "Generazione…",
+    "dismiss": "Ignora",
+    "cancel": "Annulla",
+    "accept": "Accetta",
+    "error_retry": "Errore — riprova"
   }
 }

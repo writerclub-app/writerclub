@@ -212,7 +212,8 @@
     "save": "Save",
     "more_from": "More from",
     "see_all_writings": "See all writings",
-    "unlike": "Unlike"
+    "unlike": "Unlike",
+    "min": "min"
   },
   "follows": {
     "follow": "Follow",
@@ -262,5 +263,18 @@
   },
   "settings": {
     "language": "Language"
+  },
+  "ai": {
+    "tools": "AI tools",
+    "complete": "Complete",
+    "rewrite": "Rewrite",
+    "rhyme": "Rhyme",
+    "title": "Title",
+    "continue_in": "Continue in:",
+    "generating": "Generating…",
+    "dismiss": "Dismiss",
+    "cancel": "Cancel",
+    "accept": "Accept",
+    "error_retry": "Error — try again"
   }
 }

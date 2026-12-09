@@ -212,7 +212,8 @@
     "save": "Salvar",
     "more_from": "Mais de",
     "see_all_writings": "Ver todos os escritos",
-    "unlike": "Descurtir"
+    "unlike": "Descurtir",
+    "min": "min"
   },
   "follows": {
     "follow": "Seguir",
@@ -262,5 +263,18 @@
   },
   "settings": {
     "language": "Idioma"
+  },
+  "ai": {
+    "tools": "Ferramentas de IA",
+    "complete": "Completar",
+    "rewrite": "Reescrever",
+    "rhyme": "Rima",
+    "title": "Título",
+    "continue_in": "Continuar em:",
+    "generating": "Gerando…",
+    "dismiss": "Dispensar",
+    "cancel": "Cancelar",
+    "accept": "Aceitar",
+    "error_retry": "Erro — tente novamente"
   }
 }

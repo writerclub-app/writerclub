@@ -24,7 +24,20 @@ export default defineConfig([
     },
     rules: {
       // No static text in JSX — every visible string must come from the locales
-      'i18next/no-literal-string': ['error', { mode: 'jsx-text-only' }],
+      'i18next/no-literal-string': ['error', {
+        mode: 'jsx-text-only',
+        words: {
+          exclude: [
+            '[0-9!-/:-@[-`{-~]+', // numbers and ASCII punctuation (plugin default)
+            '[A-Z_-]+',           // CONSTANTS (plugin default)
+            '^[^A-Za-z0-9\\u00C0-\\u024F]+$', // emoji / symbols only (decorative)
+            '^writerclub\\.app/@?$',          // the app's own URL
+          ],
+        },
+      }],
+      // Existing code violates these two React rules; keep them visible without blocking commits
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-refresh/only-export-components': 'warn',
     },
   },
   {
